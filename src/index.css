@@ -1,0 +1,181 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Light brand theme derived from the organization logo (lime-green → cream gradient) */
+    --background: 91 62% 85%;
+    --foreground: 90 12% 12%;
+    --card: 90 40% 95%;
+    --card-foreground: 90 12% 12%;
+    --popover: 90 40% 95%;
+    --popover-foreground: 90 12% 12%;
+    --primary: 87 52% 38%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 95 40% 88%;
+    --secondary-foreground: 87 45% 24%;
+    --muted: 95 35% 89%;
+    --muted-foreground: 90 8% 34%;
+    --accent: 95 40% 87%;
+    --accent-foreground: 87 45% 22%;
+    --destructive: 0 72% 47%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 273 82% 57%;
+    --input: 273 82% 57%;
+    --ring: 273 82% 57%;
+    --chart-1: 87 52% 38%;
+    --chart-2: 58 70% 55%;
+    --chart-3: 273 82% 57%;
+    --chart-4: 198 89% 52%;
+    --chart-5: 45 60% 55%;
+    --radius: 0.5rem;
+    --font-heading: ui-sans-serif, system-ui, sans-serif;
+    --font-body: ui-sans-serif, system-ui, sans-serif;
+    --font-display: ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    /* Brand tab color #16b0f2 */
+    --tab: 198 89% 52%;
+    --sidebar-background: 95 38% 87%;
+    --sidebar-foreground: 90 10% 22%;
+    --sidebar-primary: 87 52% 38%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 95 40% 86%;
+    --sidebar-accent-foreground: 87 45% 22%;
+    --sidebar-border: 273 60% 85%;
+    --sidebar-ring: 273 82% 57%;
+  }
+
+  .dark {
+    --background: 0 0% 3.9%;
+    --foreground: 0 0% 98%;
+    --card: 0 0% 3.9%;
+    --card-foreground: 0 0% 98%;
+    --popover: 0 0% 3.9%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 0 0% 9%;
+    --secondary: 0 0% 14.9%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 14.9%;
+    --muted-foreground: 0 0% 63.9%;
+    --accent: 0 0% 14.9%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 14.9%;
+    --input: 0 0% 14.9%;
+    --ring: 0 0% 83.1%;
+    --chart-1: 220 70% 50%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+    --tab: 198 89% 60%;
+  }
+}
+
+
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body;
+  }
+}
+
+/* --- Native mobile feel --- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+  }
+}
+
+html {
+  overscroll-behavior: none;
+}
+
+body {
+  overscroll-behavior: none;
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+button,
+nav,
+[role='tab'],
+.nav-link,
+a {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 768px) {
+  button:not([data-noresize]) {
+    min-height: 44px;
+  }
+
+  button[data-icon-btn] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* --- Dark-mode compatibility layer: remap legacy hardcoded slate/white utilities to theme tokens --- */
+.dark .bg-white { background-color: hsl(var(--background)); }
+.dark .bg-slate-50 { background-color: hsl(var(--background)); }
+.dark .bg-slate-100 { background-color: hsl(var(--muted)); }
+.dark .bg-slate-200 { background-color: hsl(var(--muted)); }
+.dark .text-slate-900,
+.dark .text-slate-800,
+.dark .text-slate-700 { color: hsl(var(--foreground)); }
+.dark .text-slate-600,
+.dark .text-slate-500,
+.dark .text-slate-400,
+.dark .text-slate-300 { color: hsl(var(--muted-foreground)); }
+.dark .border-slate-200,
+.dark .border-slate-300,
+.dark .border-slate-100,
+.dark .border-slate-50 { border-color: hsl(var(--border)); }
+.dark .border-t-slate-800 { border-top-color: hsl(var(--foreground)); }
+.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: hsl(var(--border)); }
+.dark .ring-slate-300 { --tw-ring-color: hsl(var(--ring)); }
+.dark .placeholder\:text-slate-400::placeholder { color: hsl(var(--muted-foreground)); }
+.dark .hover\:bg-slate-50:hover,
+.dark .hover\:bg-slate-100:hover,
+.dark .hover\:bg-slate-200:hover { background-color: hsl(var(--accent)); }
+.dark .hover\:text-slate-900:hover,
+.dark .hover\:text-slate-700:hover { color: hsl(var(--foreground)); }
+.dark .hover\:text-slate-500:hover { color: hsl(var(--muted-foreground)); }
+
+/* --- Brand border color: remap legacy slate borders to the brand border token (light theme) --- */
+.border-slate-200,
+.border-slate-300,
+.border-slate-100,
+.border-slate-50 { border-color: hsl(var(--border)); }
+.divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: hsl(var(--border)); }
+
+/* --- Brand tab color utilities (#16b0f2 via the --tab token) --- */
+.text-tab { color: hsl(var(--tab)); }
+.bg-tab { background-color: hsl(var(--tab)); }
+/* Radix Tabs: active trigger text in brand tab color */
+.data-\[state\=active\]\:text-tab[data-state="active"] { color: hsl(var(--tab)); }
