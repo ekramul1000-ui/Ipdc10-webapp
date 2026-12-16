@@ -1,9 +1,12 @@
 import {
   signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
   sendPasswordResetEmail,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   GoogleAuthProvider
 } from "firebase/auth";
 import {
@@ -31,6 +34,38 @@ function cleanData(data) {
   return cleaned;
 }
 
+function formatUser(user) {
+  if (!user) return null;
+  return {
+    id: user.uid,
+    email: user.email,
+    full_name: user.displayName || user.email,
+    role: 'admin'
+  };
+}
+
+function mapFirebaseAuthError(err) {
+  const code = err?.code || '';
+  const host = typeof window !== 'undefined' ? window.location.hostname : '';
+  if (code === 'auth/unauthorized-domain') {
+    return new Error(
+      `Google sign-in is blocked on "${host}" because this domain is not in Firebase Authorized Domains (project: ipdc10). Add "${host}" in Firebase Console → Authentication → Settings → Authorized domains, or sign in with email and password.`
+    );
+  }
+  if (code === 'auth/popup-blocked') {
+    return new Error(
+      'The Google sign-in popup was blocked by your browser or preview pane. Allow popups, open the app in a standalone tab, or sign in with email and password.'
+    );
+  }
+  if (code === 'auth/popup-closed-by-user') {
+    return new Error('Google sign-in was cancelled before completing.');
+  }
+  if (code === 'auth/operation-not-allowed') {
+    return new Error('Google sign-in is not enabled in Firebase Authentication for this project.');
+  }
+  return err;
+}
+
 // Create a compatibility layer replacing base44 with Firebase
 export const base44 = {
   auth: {
@@ -38,29 +73,55 @@ export const base44 = {
       return new Promise((resolve) => {
         const unsubscribe = onAuthStateChanged(auth, (user) => {
           unsubscribe();
-          if (user) {
-            resolve({
-              id: user.uid,
-              email: user.email,
-              full_name: user.displayName || user.email,
-              role: 'admin'
-            });
-          } else {
-            resolve(null);
-          }
+          resolve(formatUser(user));
         });
       });
+    },
+    onAuthStateChange: (callback) => {
+      return onAuthStateChanged(auth, (user) => {
+        callback(formatUser(user));
+      });
+    },
+    getRedirectResult: async () => {
+      try {
+        const result = await getRedirectResult(auth);
+        return result ? formatUser(result.user) : null;
+      } catch (err) {
+        throw mapFirebaseAuthError(err);
+      }
     },
     loginViaEmailPassword: async (email, password) => {
       const cred = await signInWithEmailAndPassword(auth, email, password);
       return cred.user;
     },
+    register: async ({ email, password }) => {
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      return cred.user;
+    },
     loginWithProvider: async (providerName, returnTo) => {
       if (providerName === 'google') {
         const provider = new GoogleAuthProvider();
-        await signInWithPopup(auth, provider);
-        if (returnTo) window.location.href = returnTo;
+        provider.setCustomParameters({ prompt: 'select_account' });
+        try {
+          const cred = await signInWithPopup(auth, provider);
+          return formatUser(cred.user);
+        } catch (err) {
+          const inIframe = typeof window !== 'undefined' && window.self !== window.top;
+          if (err?.code === 'auth/popup-blocked' && !inIframe) {
+            if (returnTo) {
+              try {
+                sessionStorage.setItem('auth_return_to', returnTo);
+              } catch {
+                // ignore storage errors
+              }
+            }
+            await signInWithRedirect(auth, provider);
+            return null;
+          }
+          throw mapFirebaseAuthError(err);
+        }
       }
+      throw new Error(`Unsupported auth provider: ${providerName}`);
     },
     logout: async (returnTo) => {
       await signOut(auth);

@@ -13,7 +13,26 @@ export const AuthProvider = ({ children }) => {
   const [appPublicSettings, setAppPublicSettings] = useState({ id: 'ipdc10', public_settings: {} });
 
   useEffect(() => {
-    checkUserAuth();
+    let active = true;
+    base44.auth.getRedirectResult().catch((err) => {
+      console.error('Auth redirect failed:', err);
+    });
+    const unsubscribe = base44.auth.onAuthStateChange((currentUser) => {
+      if (!active) return;
+      if (currentUser) {
+        setUser(currentUser);
+        setIsAuthenticated(true);
+      } else {
+        setUser(null);
+        setIsAuthenticated(false);
+      }
+      setIsLoadingAuth(false);
+      setAuthChecked(true);
+    });
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   }, []);
 
   const checkUserAuth = async () => {
